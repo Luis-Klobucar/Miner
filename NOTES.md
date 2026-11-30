@@ -8,7 +8,12 @@ Mission: Pearl (PRL) FP8 (PIP-3) miner for RTX 40-series (Ada, sm_89). Gated pha
       Efficiency (hash/W) still reported for reference, but it is not the deciding metric.
 - [x] Baseline: ~130 TH/s on current INT7 algo, overclocked, SRBMiner. (Units as reported by user/pool.)
       Note: our benchmarks must state clocks used; we will NOT touch clocks/power ourselves (ground rule).
-- [ ] NVIDIA driver version, CUDA toolkit version (needed at Phase 3)
+- [x] Driver 617.42 (Windows; supports CUDA ≤ 13.4). nvcc 13.5. ComfyUI has its own PyTorch 2.14.1 + CUDA 13.0
+      runtime — leave it alone; our build must not touch it.
+      **Decision:** toolkit (13.5) is newer than the driver's CUDA level (13.4). Build SASS for sm_89 explicitly
+      (`-gencode arch=compute_89,code=sm_89`), don't rely on PTX JIT (13.5 PTX won't JIT on a 13.4 driver).
+      Same major version → minor-version compatibility should cover the runtime; verify at first build. If it
+      bites, use a 13.4 toolkit side-by-side (ask user before installing) rather than updating the driver.
 
 ## Environment facts
 - 2026-11-30: Lead runs in a cloud Linux container (4 CPU, 15 GB RAM). **No GPU, no nvcc here.**
