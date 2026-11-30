@@ -68,3 +68,13 @@ datapath truncates like Hopper's. Unverified; needs crafted-vector probes on the
 - Spawn `kernel-engineer` (CPU reference, both profiles, vs unmodified upstream oracle, ≥100k cases).
 - Spawn `verifier-skeptic` in parallel (independent): re-check SPEC.md numerics against source; build the
   unmodified-verifier harness + edge-case fuzz corpus. Firewalled from kernel-engineer's reasoning.
+
+### 2026-11-30 — User instruction: stop the agents if it looks like we won't figure it out
+Kill criteria the lead will apply (any one → stop agents, write REPORT.md with findings so far):
+- K1 (Phase 2): upstream zk-pow can't be built/used as an oracle in this container without system installs the user declines.
+- K2 (Phase 2): CPU reference still has unexplained mismatches vs the unmodified oracle after the engineer's first full pass
+  + one root-cause iteration, OR the skeptic finds the numerics depend on something not in the code (e.g. hidden data).
+- K3 (Phase 3, first step): Ada `mma.sync.m16n8k32.e4m3` probe matches neither profile AND the best emulation path
+  (INT8-IMMA / CUDA-core) projects below ~10–15% of native-FP8 throughput → no point continuing to Phase 4.
+- K4 (any time): spec/consensus changes upstream that invalidate the approach, or evidence of attestation.
+Status at time of instruction: both Phase-2 agents ~minutes in (worktrees created, upstream building). No signal yet.
