@@ -78,3 +78,14 @@ Kill criteria the lead will apply (any one → stop agents, write REPORT.md with
   (INT8-IMMA / CUDA-core) projects below ~10–15% of native-FP8 throughput → no point continuing to Phase 4.
 - K4 (any time): spec/consensus changes upstream that invalidate the approach, or evidence of attestation.
 Status at time of instruction: both Phase-2 agents ~minutes in (worktrees created, upstream building). No signal yet.
+
+### 2026-11-30 — PAUSED by user
+- User: "stop them for now, I will tell you when to continue". Both Phase-2 agents stopped early (setup stage).
+- State at pause:
+  - kernel-engineer: had created worktree `/home/user/work/engineer/pearl`; no files under `miner/` yet.
+  - verifier-skeptic: worktree `/home/user/work/skeptic/pearl` (upstream build started), partial oracle hook in
+    `verify/oracle/` (forwarder-only shim + `install_hook.sh` + `check_upstream_pristine.sh`; reviewed, benign). No
+    SPEC_REVIEW, fuzz corpus or diff runner yet.
+- Gate 2 NOT reached. Resume = restart both Phase-2 agents with the same prompts (they can reuse the worktrees).
+  Note: `/home/user/work` and `/home/user/upstream` live outside the repo and vanish if the container is reclaimed;
+  re-clone per "Environment facts" above.
