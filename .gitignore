@@ -1,0 +1,10 @@
+# build outputs
+build/
+target/
+**/__pycache__/
+*.pyc
+# large generated data (corpora/outputs are reproducible from seeded generators)
+verify/fuzz/corpus/
+verify/fuzz/out/
+miner/tests/out/
+*.bin
