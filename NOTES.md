@@ -2,11 +2,13 @@
 
 Mission: Pearl (PRL) FP8 (PIP-3) miner for RTX 40-series (Ada, sm_89). Gated phases; see README of mission in chat.
 
-## Open inputs from user (needed by Gate 3, not before)
-- [ ] Exact GPU model + VRAM
-- [ ] NVIDIA driver version, CUDA toolkit version
-- [ ] Swiss power price (CHF/kWh)
-- [ ] Current SRBMiner INT7 hashrate + wall power on this card (for the economics baseline)
+## Inputs from user
+- [x] GPU: RTX 4070 (AD104, sm_89; 12 GB VRAM per NVIDIA spec — confirm with `nvidia-smi`). Host RAM 32 GB DDR5. (2026-11-30)
+- [x] Electricity: free → Gate 3 economics = PRL/day only (CHF/day from PRL price, power cost 0).
+      Efficiency (hash/W) still reported for reference, but it is not the deciding metric.
+- [x] Baseline: ~130 TH/s on current INT7 algo, overclocked, SRBMiner. (Units as reported by user/pool.)
+      Note: our benchmarks must state clocks used; we will NOT touch clocks/power ourselves (ground rule).
+- [ ] NVIDIA driver version, CUDA toolkit version (needed at Phase 3)
 
 ## Environment facts
 - 2026-11-30: Lead runs in a cloud Linux container (4 CPU, 15 GB RAM). **No GPU, no nvcc here.**
