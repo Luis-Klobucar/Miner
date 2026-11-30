@@ -8,3 +8,5 @@ verify/fuzz/corpus/
 verify/fuzz/out/
 miner/tests/out/
 *.bin
+# probe vectors for the 4070 are small and must be versioned
+!miner/probes/**
