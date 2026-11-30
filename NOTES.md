@@ -28,3 +28,43 @@ Mission: Pearl (PRL) FP8 (PIP-3) miner for RTX 40-series (Ada, sm_89). Gated pha
 ### 2026-11-30 — Phase 1 start
 - Repo was empty. Created NOTES.md. Cloned upstream sources.
 - Spawned `spec-researcher` (read-only) → deliverable `research/SPEC.md`.
+
+### 2026-11-30 — GATE 1 decision: **GO** (Phase 2 may start)
+spec-researcher delivered `research/SPEC.md` (597 lines, cites pearl master@94aaa613, fp8-scheme@9785d90b, pips).
+Lead spot-checked the load-bearing citations directly in the clones:
+- `zk-pow/src/v4/api/public_params.rs:148-223` — `enum Device { H100=0, B200=1 }`; methods only return numeric
+  constants (delta, window bits 13/25, strip gains). Fails closed on other bytes. ✔
+- `node/zkpow/miner_v4.go:19-31` — upstream's own CPU miner: "Device selects the **emulated** device: 0 = H100, 1 = B200". ✔
+- `node/blockchain/solve.go` — regtest `generate` mines device 0 on CPU. ✔
+- `git grep -i attest|nvml|gpu_uuid|spdm|confidential` over zk-pow/node/miner/py-pearl-mining → only a docstring about a
+  recursive ZK circuit. No signature/key slot in `CertificateV4`. ✔
+- fp8-scheme `miner/miner-base/tests/test_protocol.py:84-87` — official miner refuses sm_89 (client-side, not consensus). ✔
+- pips `pip3_update_2609:PIPS/pip-0003.md:31,109` — "the miner is required to declare the hardware it uses in advance,
+  and both the miner and the verifier follow a specific computation on the declared hardware"; "Hardware is therefore
+  whitelisted ... the miner is also restricted to a specific computation". ✔
+
+Decision:
+1. `device` is a **numerics profile**, no attestation → not a STOP.
+2. Rules are specified as **executable code**: Rust plain verifier `zk-pow/src/v4/api/` = CPU oracle (+ `cpu_b.rs`
+   AVX-512 bit-exact atom). Whitepaper (normative per PIP) unreachable → code is the spec. Sufficient to emulate.
+3. Fork status: mainnet unscheduled (master rejects V4); **testnet live since block 67415 (2026-11-17)**; regtest V4
+   from height 1 → Phase 4 can run on regtest locally and on public testnet.
+4. **Policy flag carried to Gate 4 (user decision, not a blocker for Phases 2–3):** PIP text frames `device` as a
+   hardware declaration + "whitelist"; reading in context, the purpose is that verifier and miner follow one specified
+   computation, and upstream itself emulates on CPU and maps non-B200 silicon (RTX 50/SM120) to device 1. Still, the
+   official miner deliberately excludes Ada. Before any mainnet use, recommend asking upstream publicly.
+5. Corrections to the mission brief: per-row scales are NOT in the certificate (verifier recomputes them); inputs are a
+   committed "FP10" (int8 + BF16 scale per 8), not raw BF16; default branch is `master`.
+6. Architecture implication: certificates carry a ZK proof generated on CPU by `pearl-gateway` ("gigabytes per proof").
+   Our miner should emit `PlainProofV4` to the official gateway (JSON-RPC `submitPlainProof`) — no need to reimplement
+   proving. RAM budget on user's 32 GB host to be checked in Phase 4.
+
+Profile choice (hypothesis, to be settled by a hardware probe at Phase 3 start): implement **both** profiles in the
+CPU reference (cheap). Prior favours device 0 (H100): its atom is a 32-product group with a 14-bit window and
+promotion every 128 products — same shape as Ada `mma.sync.m16n8k32.e4m3` + software promotion, *if* Ada's FP8
+datapath truncates like Hopper's. Unverified; needs crafted-vector probes on the 4070.
+
+### 2026-11-30 — Phase 2 start
+- Spawn `kernel-engineer` (CPU reference, both profiles, vs unmodified upstream oracle, ≥100k cases).
+- Spawn `verifier-skeptic` in parallel (independent): re-check SPEC.md numerics against source; build the
+  unmodified-verifier harness + edge-case fuzz corpus. Firewalled from kernel-engineer's reasoning.
